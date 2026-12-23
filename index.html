@@ -267,7 +267,7 @@ async function loadBooked(){try{const r=await fetch(SCRIPT_URL);const j=await r.
 function total(){const v=PACKAGES[pkg.value].prices[veh.selectedIndex]+(pet.checked?199:0);
 document.getElementById("total").textContent=fmt(v);
 document.getElementById("sumline").textContent=PACKAGES[pkg.value].name+" · "+veh.value;
-document.getElementById("sumnote").textContent=fmt(v)+" · 50% advance by UPI to confirm. Balance by UPI or cash after the work."+(slot?"":" Pick a slot above to continue.");
+document.getElementById("sumnote").textContent=fmt(v)+" total · Pay "+fmt(Math.round(v/2))+" advance (50%) by UPI, balance "+fmt(v-Math.round(v/2))+" after the work."+(slot?"":" Pick a slot above to continue.");
 document.getElementById("wa").textContent="Pay 50% advance — "+fmt(Math.round(v/2));
 return v;}
 const dateEl=document.getElementById("date");
