@@ -197,7 +197,7 @@ body{padding-bottom:0!important}
 <p class="helper" id="sumnote"></p>
 </div>
 <div class="cta"><button class="btn" id="wa" type="button" style="flex:1"></button></div>
-<p class="helper" style="margin-top:12px">Your request is sent to Kribels on WhatsApp. Prefer WhatsApp? Message <a href="https://wa.me/919043054024" target="_blank" rel="noopener" style="color:var(--gold);font-weight:bold">+91 90430 54024</a>.</p>
+<p class="helper" style="margin-top:12px">Your request is saved instantly and shown to Kribels. Prefer WhatsApp? Message <a href="https://wa.me/919043054024" target="_blank" rel="noopener" style="color:var(--gold);font-weight:bold">+91 90430 54024</a>.</p>
 </div>
 </div>
 </div></section>
@@ -250,15 +250,20 @@ const o=document.createElement("option");o.value=iso;o.textContent=d.toLocaleDat
 dateEl.addEventListener("change",e=>{const d=new Date(e.target.value+"T00:00:00");
 if(!isNaN(d))document.getElementById("slotlabel").textContent="Time slot — "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});});
 [pkg,veh,pet].forEach(el=>el.addEventListener("change",total));total();
-document.getElementById("wa").addEventListener("click",()=>{
+document.getElementById("wa").addEventListener("click",async()=>{
 const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),
 car=document.getElementById("car").value.trim(),area=document.getElementById("area").value,
 d=document.getElementById("date").value;
 if(!name||!phone||!car){alert("Please add your name, phone number and car.");return;}
 if(!slot){alert("Please pick a time slot.");return;}
 if(!d||d<"2027-07-01"){alert("Please pick a service date from 1 July 2027 onwards.");return;}
-const msg=`Hi Kribels Detailing! I want to pre-book.\nName: ${name}\nPhone: ${phone}\nCar: ${car||"-"} (${veh.value})\nPackage: ${PACKAGES[pkg.value].name}\nPet hair removal: ${pet.checked?"Yes":"No"}\nLocation: ${area}\nDate: ${d}\nPreferred time: ${slot}\nNotes: ${document.getElementById("notes").value.trim()||"-"}\nPrice: ${fmt(total())}`;
-window.open("https://wa.me/919043054024?text="+encodeURIComponent(msg),"_blank");
+const btn=document.getElementById("wa");btn.disabled=true;btn.textContent="Saving your booking…";
+try{
+const res=await fetch("https://script.google.com/macros/s/AKfycbwnEZBEd_rVz0PYqrm_Y1NFn6sMzWgbIfdneh6JFlqWkdjn6TFwgK9ZFcy17XeTjNvZ/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:name,phone:phone,car:car,vehicleType:veh.value,service:PACKAGES[pkg.value].name,location:area,date:d,time:slot,petHair:pet.checked?"Yes":"No",notes:document.getElementById("notes").value.trim(),price:fmt(total())})});
+if(!res.ok)throw new Error("save failed");
+btn.textContent="Booked ✓ We’ll confirm your slot";
+alert("Booking saved! Kribels will confirm your slot.");
+}catch(e){btn.disabled=false;total();alert("Sorry, booking could not be saved. Please try again or WhatsApp +91 90430 54024.");}
 });
 
 let taps=0,tapTimer;
