@@ -221,7 +221,6 @@ body{padding-bottom:0!important}
 <div class="amt" id="payamt"></div>
 <img class="qr" id="payqr" alt="UPI QR code">
 <a class="btn" id="paylink" href="#" style="display:block;text-decoration:none">Pay via UPI app</a>
-<input id="utr" inputmode="numeric" placeholder="Enter UTR / reference number after paying">
 <button class="btn" id="payconfirm" type="button">I have paid — confirm booking</button>
 <button class="btn ghost" id="paycancel" type="button">Cancel</button>
 <p class="helper">Your slot is confirmed after the advance payment. Balance is payable after the work.</p>
@@ -294,8 +293,7 @@ document.getElementById("paymodal").classList.add("open");
 });
 document.getElementById("paycancel").addEventListener("click",()=>document.getElementById("paymodal").classList.remove("open"));
 document.getElementById("payconfirm").addEventListener("click",async()=>{
-const utr=document.getElementById("utr").value.trim();
-if(!/^\d{12}$/.test(utr)){alert("Please enter the 12-digit UTR / reference number from your UPI payment.");return;}
+const utr="";
 if(!pendingBooking)return;
 const btn=document.getElementById("payconfirm");btn.disabled=true;btn.textContent="Saving your booking…";
 try{
