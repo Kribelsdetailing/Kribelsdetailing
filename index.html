@@ -99,6 +99,9 @@ textarea{width:100%;padding:14px;background:#122f47;color:var(--ink);border:1px 
 #book .slot b{font-size:16px}
 #book .slot small{font-size:12px;color:#4ade80}
 #book .slot.on small{color:#fff}
+#book .slot.booked{background:#3a1620;border-color:#7f1d2d;color:#b98a92;cursor:not-allowed;opacity:.75}
+#book .slot.booked b{text-decoration:line-through}
+#book .slot.booked small{color:#f87171}
 #book .checkbar{border-radius:8px;min-height:52px;font-size:16px}
 #book .summary{border-radius:8px;padding:20px}
 #book .summary .price{color:#fff;font-family:Arial,sans-serif}
@@ -232,12 +235,15 @@ document.getElementById("packages").innerHTML=PACKAGES.map(p=>
 <ul>${p.features.map(f=>`<li>${f}</li>`).join("")}</ul></div>`).join("");
 const pkg=document.getElementById("pkg"),veh=document.getElementById("veh"),pet=document.getElementById("pet");
 pkg.innerHTML=PACKAGES.map((p,i)=>`<option value="${i}">${p.name}</option>`).join("");
-let slot="";
+let slot="";let bookedSlots=[];
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwnEZBEd_rVz0PYqrm_Y1NFn6sMzWgbIfdneh6JFlqWkdjn6TFwgK9ZFcy17XeTjNvZ/exec";
 const slotsEl=document.getElementById("slots");
 ["9:00 AM","11:00 AM","1:00 PM","3:00 PM","5:00 PM"].forEach(s=>{
-const b=document.createElement("button");b.type="button";b.className="slot";b.innerHTML="<b>"+s+"</b><small>Available</small>";
-b.onclick=()=>{slot=s;[...slotsEl.children].forEach(c=>c.classList.toggle("on",c.textContent.includes(s)));total();};
+const b=document.createElement("button");b.type="button";b.className="slot";b.dataset.time=s;b.innerHTML="<b>"+s+"</b><small>Available</small>";
+b.onclick=()=>{if(b.disabled)return;slot=s;[...slotsEl.children].forEach(c=>c.classList.toggle("on",c.dataset.time===s));total();};
 slotsEl.appendChild(b);});
+function applyBooked(){const d=document.getElementById("date").value;[...slotsEl.children].forEach(b=>{const taken=bookedSlots.some(x=>x.date===d&&x.time===b.dataset.time);b.disabled=taken;b.classList.toggle("booked",taken);if(taken)b.classList.remove("on");b.querySelector("small").textContent=taken?"Booked":"Available";if(taken&&slot===b.dataset.time)slot="";});total();}
+async function loadBooked(){try{const r=await fetch(SCRIPT_URL);const j=await r.json();if(j&&j.booked)bookedSlots=j.booked;}catch(e){}applyBooked();}
 function total(){const v=PACKAGES[pkg.value].prices[veh.selectedIndex]+(pet.checked?199:0);
 document.getElementById("total").textContent=fmt(v);
 document.getElementById("sumline").textContent=PACKAGES[pkg.value].name+" · "+veh.value;
@@ -248,8 +254,8 @@ const dateEl=document.getElementById("date");
 for(let i=0;i<730;i++){const d=new Date(2027,6,1+i);const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const o=document.createElement("option");o.value=iso;o.textContent=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});dateEl.appendChild(o);}
 dateEl.addEventListener("change",e=>{const d=new Date(e.target.value+"T00:00:00");
-if(!isNaN(d))document.getElementById("slotlabel").textContent="Time slot — "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});});
-[pkg,veh,pet].forEach(el=>el.addEventListener("change",total));total();
+if(!isNaN(d))document.getElementById("slotlabel").textContent="Time slot — "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});applyBooked();});
+[pkg,veh,pet].forEach(el=>el.addEventListener("change",total));total();loadBooked();
 document.getElementById("wa").addEventListener("click",async()=>{
 const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),
 car=document.getElementById("car").value.trim(),area=document.getElementById("area").value,
@@ -259,8 +265,8 @@ if(!slot){alert("Please pick a time slot.");return;}
 if(!d||d<"2027-07-01"){alert("Please pick a service date from 1 July 2027 onwards.");return;}
 const btn=document.getElementById("wa");btn.disabled=true;btn.textContent="Saving your booking…";
 try{
-const res=await fetch("https://script.google.com/macros/s/AKfycbwnEZBEd_rVz0PYqrm_Y1NFn6sMzWgbIfdneh6JFlqWkdjn6TFwgK9ZFcy17XeTjNvZ/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:name,phone:phone,car:car,vehicleType:veh.value,service:PACKAGES[pkg.value].name,location:area,date:d,time:slot,petHair:pet.checked?"Yes":"No",notes:document.getElementById("notes").value.trim(),price:fmt(total())})});
-if(!res.ok)throw new Error("save failed");
+const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:name,phone:phone,car:car,vehicleType:veh.value,service:PACKAGES[pkg.value].name,location:area,date:d,time:slot,petHair:pet.checked?"Yes":"No",notes:document.getElementById("notes").value.trim(),price:fmt(total())})});
+const out=await res.json().catch(()=>({}));if(!res.ok||out.ok===false){if(out.error==="slot_taken"){btn.disabled=false;await loadBooked();alert("Sorry, that slot was just booked. Please pick another time.");return;}throw new Error("save failed");}
 btn.textContent="Booked ✓ We’ll confirm your slot";
 alert("Booking saved! Kribels will confirm your slot.");
 }catch(e){btn.disabled=false;total();alert("Sorry, booking could not be saved. Please try again or WhatsApp +91 90430 54024.");}
