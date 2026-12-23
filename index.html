@@ -279,7 +279,8 @@ document.getElementById("wa").addEventListener("click",async()=>{
 const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),
 car=document.getElementById("car").value.trim(),area=document.getElementById("area").value,
 d=document.getElementById("date").value;
-if(!name||!phone||!car){alert("Please add your name, phone number and car.");return;}
+if(!name||!car){alert("Please add your name and car.");return;}
+if(!/^[6-9]\d{9}$/.test(phone.replace(/\D/g,"").slice(-10))){alert("Please enter a valid 10-digit mobile number.");return;}
 if(!slot){alert("Please pick a time slot.");return;}
 if(!d||d<"2027-07-01"){alert("Please pick a service date from 1 July 2027 onwards.");return;}
 const v=total(),adv=Math.round(v/2);
