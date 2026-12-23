@@ -168,7 +168,7 @@ textarea{width:100%;padding:14px;background:#122f47;color:var(--ink);border:1px 
 <div><label for="veh">Vehicle type</label><select id="veh"><option>Hatchback</option><option>Sedan</option><option>Compact SUV</option><option>SUV / MUV</option><option>Luxury</option></select></div>
 <div><label for="pkg">Package</label><select id="pkg"></select></div>
 <div><label for="area">Location / area</label><select id="area"><option>Whitefield</option><option>Marathalli</option><option>Hoskote</option><option>Somewhere else in Bangalore</option></select></div>
-<div class="full"><label for="date">Service date (from 1 July 2027)</label><input id="date" type="date" min="2027-07-01" value="2027-07-01">
+<div class="full"><label for="date">Service date (from 1 July 2027)</label><select id="date"></select>
 <p class="helper">Early pre-bookings are open now. Service starts at our July 2027 launch, so pick any date from 1 July 2027 onwards. We’ll confirm your slot.</p></div>
 <div class="full"><label id="slotlabel">Time slot — Thu, 1 Jul, 2027</label><div class="slots" id="slots"></div></div>
 <div class="full"><label class="checkbar"><input type="checkbox" id="pet"> <span><b>Add pet hair removal</b> <span style="color:var(--muted)">— ₹199 add-on</span></span></label></div>
@@ -226,7 +226,10 @@ document.getElementById("sumline").textContent=PACKAGES[pkg.value].name+" · "+v
 document.getElementById("sumnote").textContent=fmt(v)+" · Pay by UPI or cash after the work."+(slot?"":" Pick a slot above to continue.");
 document.getElementById("wa").textContent="Pre-book this slot — "+fmt(v);
 return v;}
-document.getElementById("date").addEventListener("change",e=>{const d=new Date(e.target.value+"T00:00:00");
+const dateEl=document.getElementById("date");
+for(let i=0;i<730;i++){const d=new Date(2027,6,1+i);const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const o=document.createElement("option");o.value=iso;o.textContent=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});dateEl.appendChild(o);}
+dateEl.addEventListener("change",e=>{const d=new Date(e.target.value+"T00:00:00");
 if(!isNaN(d))document.getElementById("slotlabel").textContent="Time slot — "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});});
 [pkg,veh,pet].forEach(el=>el.addEventListener("change",total));total();
 document.getElementById("wa").addEventListener("click",()=>{
