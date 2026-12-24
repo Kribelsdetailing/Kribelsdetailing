@@ -383,7 +383,31 @@ async function loadBookings(){
   snaps.forEach(sn=>sn.forEach(d=>{if(!seen[d.id]){seen[d.id]=1;items.push(Object.assign({id:d.id},d.data()));}}));
   items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   if(!items.length){box.innerHTML='<p class="helper">No bookings yet. Book a detailing and it will show here.</p><a class="btn" href="#book" onclick="document.getElementById(\'authModal\').classList.remove(\'open\')">Book a detailing</a>';return;}
-  box.innerHTML=items.map(b=>`<div class="bookingitem"><span class="status st-${b.status||'Pending'}">${b.status||'Pending'}</span><h4 style="color:#fff;margin:8px 0">${b.service||''}</h4><p class="helper">${b.date||''} · ${b.time||''}<br>${b.car||''} · ${b.location||''}<br>Total ${b.price||''} · Advance ${b.advance||''} · Balance ${b.balance||''}</p>${(b.status==='Pending'||b.status==='Confirmed')?`<button class="btn ghost" data-cancel="${b.id}">Cancel booking</button>`:''}</div>`).join('');
+  box.innerHTML=items.map(b=>`<div class="bookingitem"><span class="status st-${b.status||'Pending'}">${b.status||'Pending'}</span><h4 style="color:#fff;margin:8px 0">${b.service||''}</h4><p class="helper">${b.date||''} · ${b.time||''}<br>${b.car||''} · ${b.location||''}<br>Total ${b.price||''} · Advance ${b.advance||''} · Balance ${b.balance||''}</p>${(b.status==='Pending'||b.status==='Confirmed')?`<button class="btn ghost" data-edit="${b.id}">Edit booking</button><button class="btn ghost" data-cancel="${b.id}">Cancel booking</button><div data-editbox="${b.id}"></div>`:''}</div>`).join('');
+  
+  box.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>{
+   const b=items.find(x=>x.id===el.dataset.edit);const eb=box.querySelector('[data-editbox="'+b.id+'"]');
+   const pkgs=['Basic Wash + Vacuum','Premium Detail Wash','Fine Detailing','Waxing','Polish + Ceramic Coating, 1 year'];
+   const vehs=['Hatchback','Sedan','Compact SUV','SUV / MUV','Luxury'];
+   const times=['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM'];
+   eb.innerHTML='<label>Car make & model</label><input data-f="car" value="'+(b.car||'').replace(/"/g,'&quot;')+'"><label>Vehicle type</label><select data-f="vehicleType">'+vehs.map(v=>'<option '+(v===b.vehicleType?'selected':'')+'>'+v+'</option>').join('')+'</select><label>Package</label><select data-f="service">'+pkgs.map(v=>'<option '+(v===b.service?'selected':'')+'>'+v+'</option>').join('')+'</select><label>Service date</label><input type="date" min="2027-07-01" data-f="date" value="'+(b.date||'2027-07-01')+'"><label>Time slot</label><select data-f="time">'+times.map(v=>'<option '+(v===b.time?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn" data-saveedit>Save changes</button>';
+   eb.querySelector('[data-saveedit]').onclick=async()=>{
+    const get=f=>eb.querySelector('[data-f="'+f+'"]').value;
+    const car=get('car').trim(),vehicleType=get('vehicleType'),service=get('service'),date=get('date'),time=get('time');
+    if(!car||!date||date<'2027-07-01'){alert('Add car and a date from 1 July 2027.');return;}
+    try{
+     const r=await fetch(SCRIPT_URL);const j=await r.json();const booked=(j.booked||[]).filter(x=>!(x.date===b.date&&x.time===b.time));
+     if(booked.some(x=>x.date===date&&x.time===time)){alert('Sorry, that slot is already booked. Pick another slot.');return;}
+     const prices={'Basic Wash + Vacuum':[799,899,999,1199,1499],'Premium Detail Wash':[1099,1299,1399,1599,1999],'Fine Detailing':[1699,1899,2099,2399,2899],'Waxing':[1899,2099,2299,2599,3199],'Polish + Ceramic Coating, 1 year':[10199,12199,14199,16199,20199]};
+     let total=prices[service][vehs.indexOf(vehicleType)]+(b.petHair==='Yes'?199:0);let adv=Math.round(total/2);
+     const fmt=n=>'₹'+n.toLocaleString('en-IN');
+     const upd={car,vehicleType,service,date,time,price:fmt(total),advance:fmt(adv),balance:fmt(total-adv)};
+     await db.collection('bookings').doc(b.id).update(upd);
+     try{await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'edit',email:user.email||'',phone:b.phone||'',oldDate:b.date,oldTime:b.time},upd))});}catch(e){}
+     alert('Booking updated. New total '+fmt(total)+', advance '+fmt(adv)+', balance '+fmt(total-adv)+'.');loadBookings();
+    }catch(e){alert('Could not update: '+e.message);}
+   };
+  });
   box.querySelectorAll('[data-cancel]').forEach(el=>el.onclick=async()=>{if(!confirm('Cancel this booking?'))return;const b=items.find(x=>x.id===el.dataset.cancel);try{await db.collection('bookings').doc(b.id).update({status:'Cancelled'});try{await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'cancel',email:user.email||'',phone:b.phone||'',date:b.date,time:b.time})});}catch(e){}alert('Booking cancelled. Slot freed.');loadBookings();if(window.loadBooked)loadBooked();}catch(e){alert('Could not cancel: '+e.message);}});
  }catch(e){box.innerHTML='<p class="helper">Could not load bookings: '+e.message+'</p>';}
 }
