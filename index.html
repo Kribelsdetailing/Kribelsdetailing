@@ -326,12 +326,12 @@ if(taps>=5){taps=0;window.open("https://muse.ai/s/kribels-detailing-bookings-xoz
 <p class="helper" id="authSub">See all your bookings — pending, confirmed, declined and completed. You will stay signed in on this device.</p>
 <div id="authBody">
 <button class="btn" id="googleBtn" type="button">Continue with Gmail</button>
-<p class="helper" style="text-align:center;margin:14px 0 4px">or phone OTP</p>
+<div style="display:none"><p class="helper">or phone OTP</p>
 <input id="otpPhone" placeholder="10-digit mobile number" inputmode="numeric">
 <div id="recaptcha"></div>
 <button class="btn ghost" id="sendOtp" type="button">Send OTP</button>
 <input id="otpCode" placeholder="Enter OTP" inputmode="numeric" style="display:none">
-<button class="btn" id="verifyOtp" type="button" style="display:none">Verify & sign in</button>
+<button class="btn" id="verifyOtp" type="button" style="display:none">Verify & sign in</button></div>
 </div>
 <div id="myBookings" style="display:none"></div>
 <button class="btn ghost" id="signOutBtn" type="button" style="display:none">Sign out</button>
