@@ -319,7 +319,7 @@ if(taps>=5){taps=0;window.open("https://muse.ai/s/kribels-detailing-bookings-xoz
 .authcard .ghost{background:transparent;border:1px solid var(--line);color:var(--beige)}
 .bookingitem{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;text-align:left}
 .status{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold}
-.st-Pending{background:#7c5a10;color:#fff}.st-Confirmed{background:#166534;color:#fff}.st-Declined{background:#991b1b;color:#fff}.st-Completed{background:#1d4ed8;color:#fff}
+.st-Pending{background:#7c5a10;color:#fff}.st-Confirmed{background:#166534;color:#fff}.st-Declined{background:#991b1b;color:#fff}.st-Completed{background:#1d4ed8;color:#fff}.st-Cancelled{background:#444;color:#fff}
 </style>
 <div class="authmodal" id="authModal"><div class="authcard">
 <h3 id="authTitle">Sign in to Kribels</h3>
@@ -380,10 +380,11 @@ async function loadBookings(){
   if(user.email)queries.push(db.collection('bookings').where('email','==',user.email).get());
   if(user.phoneNumber)queries.push(db.collection('bookings').where('phoneE164','==',user.phoneNumber).get());
   const snaps=await Promise.all(queries);
-  snaps.forEach(sn=>sn.forEach(d=>{if(!seen[d.id]){seen[d.id]=1;items.push(d.data());}}));
+  snaps.forEach(sn=>sn.forEach(d=>{if(!seen[d.id]){seen[d.id]=1;items.push(Object.assign({id:d.id},d.data()));}}));
   items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   if(!items.length){box.innerHTML='<p class="helper">No bookings yet. Book a detailing and it will show here.</p><a class="btn" href="#book" onclick="document.getElementById(\'authModal\').classList.remove(\'open\')">Book a detailing</a>';return;}
-  box.innerHTML=items.map(b=>`<div class="bookingitem"><span class="status st-${b.status||'Pending'}">${b.status||'Pending'}</span><h4 style="color:#fff;margin:8px 0">${b.service||''}</h4><p class="helper">${b.date||''} · ${b.time||''}<br>${b.car||''} · ${b.location||''}<br>Total ${b.price||''} · Advance ${b.advance||''} · Balance ${b.balance||''}</p></div>`).join('');
+  box.innerHTML=items.map(b=>`<div class="bookingitem"><span class="status st-${b.status||'Pending'}">${b.status||'Pending'}</span><h4 style="color:#fff;margin:8px 0">${b.service||''}</h4><p class="helper">${b.date||''} · ${b.time||''}<br>${b.car||''} · ${b.location||''}<br>Total ${b.price||''} · Advance ${b.advance||''} · Balance ${b.balance||''}</p>${(b.status==='Pending'||b.status==='Confirmed')?`<button class="btn ghost" data-cancel="${b.id}">Cancel booking</button>`:''}</div>`).join('');
+  box.querySelectorAll('[data-cancel]').forEach(el=>el.onclick=async()=>{if(!confirm('Cancel this booking?'))return;const b=items.find(x=>x.id===el.dataset.cancel);try{await db.collection('bookings').doc(b.id).update({status:'Cancelled'});try{await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'cancel',email:user.email||'',phone:b.phone||'',date:b.date,time:b.time})});}catch(e){}alert('Booking cancelled. Slot freed.');loadBookings();if(window.loadBooked)loadBooked();}catch(e){alert('Could not cancel: '+e.message);}});
  }catch(e){box.innerHTML='<p class="helper">Could not load bookings: '+e.message+'</p>';}
 }
 window.__kribelsSaveBooking=async function(b){
