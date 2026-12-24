@@ -281,7 +281,7 @@ car=document.getElementById("car").value.trim(),area=document.getElementById("ar
 d=document.getElementById("date").value;
 if(!name||!car){alert("Please add your name and car.");return;}
 if(!/^[6-9]\d{9}$/.test(phone.replace(/\D/g,"").slice(-10))){alert("Please enter a valid 10-digit mobile number.");return;}
-if(!slot){alert("Please pick a time slot.");return;}
+if(window.__kribelsUser&&window.__kribelsUser.phone&&window.__kribelsUser.phone.replace(/\D/g,"").slice(-10)!==phone.replace(/\D/g,"").slice(-10)){alert("Please use the same mobile number you signed in with: "+window.__kribelsUser.phone.replace("+91",""));return;}if(!slot){alert("Please pick a time slot.");return;}
 if(!d||d<"2027-07-01"){alert("Please pick a service date from 1 July 2027 onwards.");return;}
 const v=total(),adv=Math.round(v/2);
 pendingBooking={name:name,phone:phone,car:car,vehicleType:veh.value,service:PACKAGES[pkg.value].name,location:area,date:d,time:slot,petHair:pet.checked?"Yes":"No",notes:document.getElementById("notes").value.trim(),price:fmt(v),advance:fmt(adv),balance:fmt(v-adv),status:"Pending",email:(window.__kribelsUser&&window.__kribelsUser.email)||"",uid:(window.__kribelsUser&&window.__kribelsUser.uid)||"",phoneE164:"+91"+phone.replace(/\D/g,"").slice(-10)};
@@ -356,7 +356,7 @@ auth.onAuthStateChanged(u=>{
  document.getElementById('myBookings').style.display=u?'block':'none';
  document.getElementById('signOutBtn').style.display=u?'block':'none';
  document.getElementById('authTitle').textContent=u?'My Bookings':'Sign in to Kribels';
- if(u){const ph=document.getElementById('phone');if(ph&&u.phoneNumber&&!ph.value)ph.value=u.phoneNumber.replace('+91','');const nm=document.getElementById('name');if(nm&&u.displayName&&!nm.value)nm.value=u.displayName;if(modal.classList.contains('open'))loadBookings();}
+ if(u){const ph=document.getElementById('phone');if(ph&&u.phoneNumber)ph.value=u.phoneNumber.replace('+91','');const nm=document.getElementById('name');if(nm&&u.displayName&&!nm.value)nm.value=u.displayName;if(modal.classList.contains('open'))loadBookings();}
 });
 document.getElementById('googleBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());loadBookings();}catch(e){alert('Google sign-in failed: '+e.message);}};
 document.getElementById('sendOtp').onclick=async()=>{
