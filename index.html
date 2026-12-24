@@ -275,7 +275,7 @@ dateEl.addEventListener("change",e=>{const d=new Date(e.target.value+"T00:00:00"
 if(!isNaN(d))document.getElementById("slotlabel").textContent="Time slot — "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});applyBooked();});
 [pkg,veh,pet].forEach(el=>el.addEventListener("change",total));total();loadBooked();
 let pendingBooking=null;
-document.getElementById("wa").addEventListener("click",async()=>{
+document.getElementById("wa").addEventListener("click",async()=>{if(!window.__kribelsUser){if(window.__kribelsOpenAuth)window.__kribelsOpenAuth("Sign in to book");alert("Please sign in first to book.");return;}
 const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),
 car=document.getElementById("car").value.trim(),area=document.getElementById("area").value,
 d=document.getElementById("date").value;
