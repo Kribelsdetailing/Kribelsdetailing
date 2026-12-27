@@ -140,7 +140,7 @@ body{padding-bottom:0!important}
 <a class="btn" href="#book">Pre-book your slot</a>
 <a class="btn ghost" href="https://wa.me/919043054024" target="_blank" rel="noopener">WhatsApp +91 90430 54024</a>
 </div>
-<div class="badges"><span><b>From ₹799</b> — Basic Wash + Vacuum</span><span><b>Whitefield · Marathalli · Hoskote</b></span><span>Early pre-bookings — open now</span><span>Service starts — July 2027 launch</span></div>
+<div class="badges"><span><b>From ₹799</b> — Essential Shine</span><span><b>Whitefield · Marathalli · Hoskote</b></span><span>Early pre-bookings — open now</span><span>Service starts — July 2027 launch</span></div>
 </div>
 <div class="hero-img" role="img" aria-label="Glossy detailed car"></div>
 </div>
@@ -240,11 +240,11 @@ body{padding-bottom:0!important}
 <script>
 const VEHICLES=["Hatchback","Sedan","Compact SUV","SUV / MUV","Luxury"];
 const PACKAGES=[
-{name:"Basic Wash + Vacuum",time:"about 1 hour",prices:[799,899,999,1199,1499],features:["Foam wash and microfibre dry","Wheel and tyre cleaning, plus tyre dressing","Cabin, mat and boot vacuum","Exterior glass cleaning"]},
-{name:"Premium Detail Wash",time:"about 1.5 hours",prices:[1099,1299,1399,1599,1999],features:["Everything in Basic","Pre-wash foam followed by a contact wash","Detailed wheel and wheel arch cleaning","Foam wax finish","Interior glass cleaning and a quick dashboard wipe"]},
-{name:"Fine Detailing",time:"about 2–2.5 hours",prices:[1699,1899,2099,2399,2899],features:["Everything in Premium Detail Wash","Dashboard, console and AC vent cleaning","Door panel, trim and door jamb cleaning","Seat or leather wipe-down","Spot stain removal","Interior UV protectant"]},
-{name:"Waxing",time:"about 2–3 hours",prices:[1899,2099,2299,2599,3199],features:["Exterior wash and dry","Iron remover and clay treatment where needed","Hand-applied wax and buffing","Exterior trim and tyre dressing","Interior vacuum"]},
-{name:"Polish + Ceramic Coating, 1 year",time:"about 1–2 days",prices:[10199,12199,14199,16199,20199],features:["Wash and full paint decontamination","Machine polish to reduce swirls and light scratches","Panel wipe to remove polish residue","Ceramic coating on painted surfaces","Exterior glass and tyre finishing"]}
+{name:"Essential Shine",time:"about 1 hour",prices:[799,899,999,1199,1499],features:["Foam wash and microfibre dry","Wheel and tyre cleaning, plus tyre dressing","Cabin, mat and boot vacuum","Exterior glass cleaning"]},
+{name:"Signature Detail Wash",time:"about 1.5 hours",prices:[1099,1299,1399,1599,1999],features:["Everything in Essential Shine","Pre-wash foam followed by a contact wash","Detailed wheel and wheel arch cleaning","Foam wax finish","Interior glass cleaning and a quick dashboard wipe"]},
+{name:"Fine Craft Detailing",time:"about 2–2.5 hours",prices:[1699,1899,2099,2399,2899],features:["Everything in Signature Detail Wash","Dashboard, console and AC vent cleaning","Door panel, trim and door jamb cleaning","Seat or leather wipe-down","Spot stain removal","Interior UV protectant"]},
+{name:"Gloss Wax Ritual",time:"about 2–3 hours",prices:[1899,2099,2299,2599,3199],features:["Exterior wash and dry","Iron remover and clay treatment where needed","Hand-applied wax and buffing","Exterior trim and tyre dressing","Interior vacuum"]},
+{name:"Ceramic Armour, 1 year",time:"about 1–2 days",prices:[10199,12199,14199,16199,20199],features:["Wash and full paint decontamination","Machine polish to reduce swirls and light scratches","Panel wipe to remove polish residue","Ceramic coating on painted surfaces","Exterior glass and tyre finishing"]}
 ];
 const fmt=n=>"₹"+n.toLocaleString("en-IN");
 document.getElementById("packages").innerHTML=PACKAGES.map(p=>
@@ -387,7 +387,7 @@ async function loadBookings(){
   
   box.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>{
    const b=items.find(x=>x.id===el.dataset.edit);const eb=box.querySelector('[data-editbox="'+b.id+'"]');
-   const pkgs=['Basic Wash + Vacuum','Premium Detail Wash','Fine Detailing','Waxing','Polish + Ceramic Coating, 1 year'];
+   const pkgs=['Essential Shine','Signature Detail Wash','Fine Craft Detailing','Gloss Wax Ritual','Ceramic Armour, 1 year'];
    const vehs=['Hatchback','Sedan','Compact SUV','SUV / MUV','Luxury'];
    const times=['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM'];
    eb.innerHTML='<label>Car make & model</label><input data-f="car" value="'+(b.car||'').replace(/"/g,'&quot;')+'"><label>Vehicle type</label><select data-f="vehicleType">'+vehs.map(v=>'<option '+(v===b.vehicleType?'selected':'')+'>'+v+'</option>').join('')+'</select><label>Package</label><select data-f="service">'+pkgs.map(v=>'<option '+(v===b.service?'selected':'')+'>'+v+'</option>').join('')+'</select><label>Service date</label><input type="date" min="2027-07-01" data-f="date" value="'+(b.date||'2027-07-01')+'"><label>Time slot</label><select data-f="time">'+times.map(v=>'<option '+(v===b.time?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn" data-saveedit>Save changes</button>';
@@ -398,7 +398,7 @@ async function loadBookings(){
     try{
      const r=await fetch(SCRIPT_URL);const j=await r.json();const booked=(j.booked||[]).filter(x=>!(x.date===b.date&&x.time===b.time));
      if(booked.some(x=>x.date===date&&x.time===time)){alert('Sorry, that slot is already booked. Pick another slot.');return;}
-     const prices={'Basic Wash + Vacuum':[799,899,999,1199,1499],'Premium Detail Wash':[1099,1299,1399,1599,1999],'Fine Detailing':[1699,1899,2099,2399,2899],'Waxing':[1899,2099,2299,2599,3199],'Polish + Ceramic Coating, 1 year':[10199,12199,14199,16199,20199]};
+     const prices={'Essential Shine':[799,899,999,1199,1499],'Signature Detail Wash':[1099,1299,1399,1599,1999],'Fine Craft Detailing':[1699,1899,2099,2399,2899],'Gloss Wax Ritual':[1899,2099,2299,2599,3199],'Ceramic Armour, 1 year':[10199,12199,14199,16199,20199]};
      let total=prices[service][vehs.indexOf(vehicleType)]+(b.petHair==='Yes'?199:0);let adv=Math.round(total/2);
      const fmt=n=>'₹'+n.toLocaleString('en-IN');
      const upd={car,vehicleType,service,date,time,price:fmt(total),advance:fmt(adv),balance:fmt(total-adv)};
