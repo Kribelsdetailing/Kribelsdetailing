@@ -356,6 +356,7 @@ auth.onAuthStateChanged(u=>{
  document.getElementById('myBookings').style.display=u?'block':'none';
  document.getElementById('signOutBtn').style.display=u?'block':'none';
  document.getElementById('authTitle').textContent=u?'My Bookings':'Sign in to Kribels';
+ if(u&&u.email){try{db.collection('waitlist').doc(u.uid).set({email:u.email,name:u.displayName||'',notifyBeforePrebooking:true,prebookingOpens:'2027-02-01',notifyOn:'2027-01-25',createdAt:Date.now()},{merge:true});}catch(e){}}
  if(u){const ph=document.getElementById('phone');if(ph&&u.phoneNumber)ph.value=u.phoneNumber.replace('+91','');const nm=document.getElementById('name');if(nm&&u.displayName&&!nm.value)nm.value=u.displayName;if(modal.classList.contains('open'))loadBookings();}
 });
 document.getElementById('googleBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());loadBookings();}catch(e){alert('Google sign-in failed: '+e.message);}};
@@ -418,8 +419,8 @@ window.__kribelsSaveBooking=async function(b){
 // 15-second popup for new visitors
 setTimeout(()=>{
  if(!user&&localStorage.getItem('kribelsPopupDismissed')!==new Date().toDateString()){
-  document.getElementById('authTitle').textContent='Book a detailing 🚗';
-  document.getElementById('authSub').textContent='Sign in to book faster and see all your bookings — pending, confirmed, declined and completed.';
+  document.getElementById('authTitle').textContent='Pre-bookings open in February 🚗';
+  document.getElementById('authSub').textContent='Sign in now and we will email you 1 week before pre-bookings open, so you can book your slot first.';
   modal.classList.add('open');
  }
 },15000);
