@@ -419,7 +419,7 @@ window.__kribelsSaveBooking=async function(b){
 setTimeout(()=>{
  if(!user&&localStorage.getItem('kribelsPopupDismissed')!==new Date().toDateString()){
   document.getElementById('authTitle').textContent='Pre-bookings open in February 🚗';
-  document.getElementById('authSub').textContent='Sign in now and we will email you 1 week before pre-bookings open, so you can book your slot first.';
+  document.getElementById('authSub').textContent='Sign in to get notified before pre-bookings open, so you can book your slot first.';
   modal.classList.add('open');
  }
 },15000);
